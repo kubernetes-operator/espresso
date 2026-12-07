@@ -1,4 +1,4 @@
-# 공용 Gateway(default/gateway) 에 연결. /internal/** 은 라우팅하지 않아 외부에서 접근 불가
+# 공용 Gateway 에 연결
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -15,12 +15,7 @@ spec:
       sectionName: {{ . }}
     {{- end }}
   rules:
-    - matches: [{ path: { type: PathPrefix, value: /api/auth } }, { path: { type: PathPrefix, value: /.well-known } }]
-      backendRefs: [{ name: auth, port: 8081 }]
-    - matches: [{ path: { type: PathPrefix, value: /api/core } }]
-      backendRefs: [{ name: core, port: 8082 }]
-    - matches: [{ path: { type: PathPrefix, value: /api/stl } }]
-      backendRefs: [{ name: settlement, port: 8083 }]
+    # 외부에는 "/" 하나만 연결. /api/** 는 web(nginx)이 클러스터 안에서 서비스로 넘기고, /.well-known·/internal 은 web 이 404
     - matches: [{ path: { type: PathPrefix, value: / } }]
       backendRefs: [{ name: web, port: 8080 }]
 ---

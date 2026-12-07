@@ -1,4 +1,4 @@
-# 웹 정적 파일 (React 빌드 결과). API 라우팅은 K8s Gateway(HTTPRoute)가 담당
+# 웹 정적 파일 (React 빌드 결과) + API 프록시. Gateway 에는 "/" 하나만 연결 (nginx-web.conf)
 FROM nginx:1.27-alpine
 COPY deploy/docker/nginx-web.conf /etc/nginx/conf.d/default.conf
 COPY web/dist /usr/share/nginx/html
