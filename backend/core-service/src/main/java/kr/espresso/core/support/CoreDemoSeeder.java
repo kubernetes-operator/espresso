@@ -48,7 +48,7 @@ public class CoreDemoSeeder implements ApplicationRunner {
         item("DA-MLK-1L", "흰우유 1L", "DAIRY", "ea", "EXEMPT", 2_100, false);
         item("DA-OAT-1L", "오트 음료 1L", "DAIRY", "ea", "TAXABLE", 3_800, false);
         item("SY-VAN-1L", "바닐라 시럽 1L", "SYRUP", "ea", "TAXABLE", 9_500, false);
-        item("SY-CHO-2K", "초콜릿 파우더 2kg", "SYRUP", "ea", "TAXABLE", 18_000, false);
+        item("SY-CHO-2K", "초콜릿 파우더 2kg", "POWDER", "ea", "TAXABLE", 18_000, false);
         item("TB-EARL-50", "얼그레이 티백 50입", "TEA_BASE", "box", "TAXABLE", 12_000, false);
         item("CT-FLT-100", "드립 필터 100매", "COFFEE_TOOL", "box", "TAXABLE", 4_500, false);
         item("DS-CHZ-10", "치즈케이크 10입", "DESSERT", "box", "TAXABLE", 32_000, false);

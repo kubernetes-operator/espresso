@@ -366,3 +366,7 @@ th.sorted-desc::after { content: " ▼"; font-size: 10px; color: var(--accent); 
 .sched.month td { min-width: 70px; }
 .sched td.needs { outline: 2px solid var(--bad); outline-offset: -2px; }
 .legend-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+.grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.cs-line { display: flex; flex-direction: column; gap: 1px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.cs-line:last-of-type { border-bottom: 0; }
+.cs-line b.tnum { font-size: 17px; }

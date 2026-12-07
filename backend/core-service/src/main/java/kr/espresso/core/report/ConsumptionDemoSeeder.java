@@ -22,7 +22,7 @@ import java.util.*;
 @Order(9)
 public class ConsumptionDemoSeeder implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(ConsumptionDemoSeeder.class);
-    static final String REF = "DEMO_CONSUMPTION", REF2 = "DEMO_CONSUMPTION_MS";
+    static final String REF = "DEMO_CONSUMPTION", REF2 = "DEMO_CONSUMPTION_MS", REF3 = "DEMO_CONSUMPTION_PW";
     private final JdbcClient db;
     private final boolean enabled;
 
@@ -37,6 +37,7 @@ public class ConsumptionDemoSeeder implements ApplicationRunner {
             db.sql("update catalog.item set net_weight_g = ? where sku = ? and net_weight_g is null").params(w[1], w[0]).update();
         if (db.sql("select count(*) from inventory.stock_ledger where ref_type = ?").param(REF).query(Integer.class).single() == 0) seedBeanBakery();
         if (db.sql("select count(*) from inventory.stock_ledger where ref_type = ?").param(REF2).query(Integer.class).single() == 0) seedMilkSyrup();
+        if (db.sql("select count(*) from inventory.stock_ledger where ref_type = ?").param(REF3).query(Integer.class).single() == 0) seedPowder();
     }
 
     void seedBeanBakery() {
@@ -91,6 +92,29 @@ public class ConsumptionDemoSeeder implements ApplicationRunner {
             }
         }
         log.info("demo milk/syrup consumption seeded: {} ledger rows", n);
+    }
+
+    /** 파우더 (3차): 음료 매출에서 역산 — 매장별 가상 kg당 매출 */
+    void seedPowder() {
+        UUID cho = item("SY-CHO-2K");
+        if (cho == null) return;
+        Object[][] stores = {   // 파우더 1kg당 음료 매출, 손실률
+                {DemoIds.STORE_GANGNAM, 520_000.0, 0.02},
+                {DemoIds.STORE_HONGDAE, 440_000.0, 0.05},
+                {DemoIds.STORE_PANGYO, 490_000.0, 0.03}};
+        Random rnd = new Random(31);
+        LocalDate lastSun = LocalDate.now(ZoneId.of("Asia/Seoul")).with(DayOfWeek.MONDAY).minusDays(1);
+        int n = 0;
+        for (Object[] st : stores) {
+            UUID store = (UUID) st[0];
+            for (LocalDate sun = lastSun.minusWeeks(52); !sun.isAfter(lastSun); sun = sun.plusWeeks(1)) {
+                long bev = sales(store, sun.minusDays(6), sun, "BEVERAGE");
+                if (bev <= 0) continue;
+                double kg = bev / ((Double) st[1] * (0.9 + rnd.nextDouble() * 0.2));
+                n += consume(store, cho, 2000, kg, (Double) st[2], sun, rnd, REF3);
+            }
+        }
+        log.info("demo powder consumption seeded: {} ledger rows", n);
     }
 
     /** 중량이 비어 있는 품목: "원두 1kg"·"박력분 5kg" → kg×1000, "500g" → g, 단위 kg → 1000 × 입수 */

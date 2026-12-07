@@ -551,12 +551,13 @@ check("발생 건 금액 = 손익 금액 (VAT 제외 50,000)", any(a["kind"] == 
 if not was_closed:
     check("마감 취소 (수정 결산 로열티 차액 포함 되돌림)", req("POST", "/api/stl/settlement/reopen", tok("admin"), {"storeId": GN, "period": P3})[0] == 200)
 
-section("13. 4차 요청: 재고 소비 분석 (물류·판매 금액 기준 추정 지표: 원두·우유·시럽·베이커리)")
+section("13. 4·5차 요청: 재고 소비 분석 (물류·판매 금액 기준 추정 지표: 원두·우유·시럽·파우더·베이커리)")
 s, cs = req("GET", f"/api/core/reports/consumption?unit=month&count=6&storeId={GN}", tok("owner1"))
 rows = cs["stores"][0]["rows"] if s == 200 and cs.get("stores") else []
-past = [r for r in rows if not r["in_progress"] and all(r[g]["qty"] > 0 for g in ("bean", "milk", "syrup", "bakery"))]
-check("owner1 월별 분석: 기본 물류 입고 기준, 원두·우유·시럽·베이커리", s == 200 and cs["basis"] == "receipt" and len(cs["buckets"]) == 6
-      and [g["key"] for g in cs["groups"]] == ["bean", "milk", "syrup", "bakery"] and past, str(cs)[:120])
+past = [r for r in rows if not r["in_progress"] and all(r[g]["qty"] > 0 for g in ("bean", "milk", "syrup", "powder", "bakery"))]
+check("owner1 월별 분석: 기본 물류 입고 기준, 원두·우유·시럽·파우더·베이커리", s == 200 and cs["basis"] == "receipt" and len(cs["buckets"]) == 6
+      and [g["key"] for g in cs["groups"]] == ["bean", "milk", "syrup", "powder", "bakery"] and past, str(cs)[:120])
+check("파우더는 kg, 시럽은 L 로 따로", s == 200 and {g["key"]: g["unit"] for g in cs["groups"]}.get("powder") == "kg" and {g["key"]: g["unit"] for g in cs["groups"]}.get("syrup") == "L")
 if past:
     b0 = past[-1]["bean"]; m0 = past[-1]["milk"]
     check("입고 기준: 1kg당 음료 매출 = 음료 매출 ÷ 입고량, 물류 비율 = 물류 금액 ÷ 매출",
@@ -567,11 +568,16 @@ if past:
     u0 = [r for r in cu["stores"][0]["rows"] if r["bucket"] == past[-1]["bucket"]][0]["bean"]
     check("소진 기준: 기준량 = 판매 소진 + 손실 + 내부사용", cu["basis"] == "usage" and abs(u0["qty"] - (u0["sale_qty"] + u0["loss_qty"] + u0["internal_qty"])) < 0.05, str(u0))
 s, cw = req("GET", "/api/core/reports/consumption?unit=week&count=4", tok("admin"))
+s, cw16 = req("GET", f"/api/core/reports/consumption?unit=week&count=16&storeId={GN}", tok("owner1"))
+check("물류 입고 기준 주별 16주 (화면의 주별·4주 평균용)", s == 200 and cw16["basis"] == "receipt" and len(cw16["buckets"]) == 16
+      and sum(1 for r in cw16["stores"][0]["rows"] if r["powder"]["qty"] > 0 and r["syrup"]["qty"] > 0) >= 8)
 check("주별 분석 (월요일 시작 4주, 매장 비교, 이번 주 진행 중)", s == 200 and len(cw["buckets"]) == 4
       and all(datetime.date.fromisoformat(b).weekday() == 0 for b in cw["buckets"]) and len(cw["stores"]) >= 3 and cw["total"][-1]["in_progress"])
 check("staff1 소비 분석 불가 (403)", req("GET", "/api/core/reports/consumption", tok("staff1"))[0] == 403)
 s, its = req("GET", "/api/core/catalog/items?q=DA-MLK-1L", tok("logi"))
 check("우유 1L → 용량 1000 자동, 그룹 MILK", s == 200 and its and float(its[0]["net_weight_g"]) == 1000 and its[0]["consumption_group"] == "MILK", str(its)[:120])
+s, its = req("GET", "/api/core/catalog/items?q=SY-CHO-2K", tok("logi"))
+check("초콜릿 파우더 2kg → 중량 2000, 그룹 POWDER (분류 파우더)", s == 200 and its and float(its[0]["net_weight_g"]) == 2000 and its[0]["consumption_group"] == "POWDER", str(its)[:160])
 s, its = req("GET", "/api/core/catalog/items?q=DS-CHZ-10", tok("logi"))
 it = its[0] if s == 200 and its else {}
 check("품목 단위당 중량 표시 (치즈케이크, 베이커리)", it.get("net_weight_g") is not None and it.get("consumption_group") == "BAKERY", str(it)[:120])
@@ -582,6 +588,14 @@ req("PUT", f"/api/core/catalog/items/{it.get('id')}", tok("logi"), {"netWeightG"
 
 section("14. 게이트웨이")
 check("웹 화면 응답", req("GET", "/login")[0] == 200)
+check("토큰 검증 키 경로 외부 차단 (/.well-known 404)", req("GET", "/.well-known/jwks.json")[0] == 404)
+check("관리 경로 외부 차단 (/actuator 404)", req("GET", "/actuator/health")[0] == 404)
+check("정해진 서비스 외 /api 경로 404", req("GET", "/api/unknown/x")[0] == 404)
+try:
+    hdr = urllib.request.urlopen(BASE + "/login", timeout=10).headers
+    check("웹 서버 버전 숨김·보안 헤더", "/" not in (hdr.get("Server") or "") and hdr.get("X-Content-Type-Options") == "nosniff", str(hdr.get("Server")))
+except Exception as e:
+    check("웹 서버 버전 숨김·보안 헤더", False, str(e))
 
 total = len(results); fails = [r for r in results if not r[0]]
 print(f"\n결과: {total - len(fails)}/{total} 통과")

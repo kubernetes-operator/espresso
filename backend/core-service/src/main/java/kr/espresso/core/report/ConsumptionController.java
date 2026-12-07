@@ -12,7 +12,7 @@ import java.util.*;
 
 /**
  * 재고 소비 분석 (추정 지표): POS 연동 전이라 판매 수량 대신 "물류(입고)량·금액"과 "구분 판매 금액"의 비율로 본다.
- *  - 원두(kg)·우유(L)·시럽(L)  ↔ 음료 매출,  베이커리(kg, 총중량) ↔ 디저트 매출
+ *  - 원두(kg)·우유(L)·시럽(L)·파우더(kg)  ↔ 음료 매출,  베이커리(kg, 총중량) ↔ 디저트 매출
  *  - 기준(basis): receipt = 물류 입고량 (기본, 실사가 없어도 계산됨) · usage = 재고 소진량 (실사의 판매 소진·차이 + 손실·결손 + 내부사용)
  *  - 지표: 기준량 1단위당 매출, 물류(원가) 비율 = 금액 ÷ 매출, 손실 비중 = 손실·결손 ÷ 기준량
  * 절대값이 아니라 같은 매장의 평소 수준·매장 간 비교로 해석한다 (재고 보유 변동, 입고 시점, 기록 누락에 따라 흔들림).
@@ -27,6 +27,7 @@ public class ConsumptionController {
         GROUPS.put("BEAN", new String[]{"BEVERAGE", "kg"});
         GROUPS.put("MILK", new String[]{"BEVERAGE", "L"});
         GROUPS.put("SYRUP", new String[]{"BEVERAGE", "L"});
+        GROUPS.put("POWDER", new String[]{"BEVERAGE", "kg"});
         GROUPS.put("BAKERY", new String[]{"DESSERT", "kg"});
     }
     private final JdbcClient db;
