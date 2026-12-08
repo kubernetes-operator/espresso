@@ -12,5 +12,5 @@ app:
   jwks-uri: ${JWKS_URI:http://localhost:8081/.well-known/jwks.json}
   auth-url: ${AUTH_URL:http://localhost:8081}
   core-url: ${CORE_URL:http://localhost:8082}
-  demo.seed: ${DEMO_SEED:true}
+  demo.seed: ${DEMO_SEED:false}
 management.endpoints.web.exposure.include: health,info

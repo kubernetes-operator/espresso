@@ -2,3 +2,6 @@ web/node_modules
 backend
 .cache
 .git
+docs/STATUS.md
+**/.env
+**/*.env

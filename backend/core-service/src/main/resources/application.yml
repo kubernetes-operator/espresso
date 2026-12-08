@@ -14,5 +14,5 @@ app:
   auth-url: ${AUTH_URL:http://localhost:8081}
   settlement-url: ${SETTLEMENT_URL:http://localhost:8083}
   upload-dir: ${UPLOAD_DIR:/tmp/espresso-uploads}
-  demo.seed: ${DEMO_SEED:true}
+  demo.seed: ${DEMO_SEED:false}
 management.endpoints.web.exposure.include: health,info

@@ -56,6 +56,7 @@ services:
       AUTH_URL: http://auth:8081
       SETTLEMENT_URL: http://settlement:8083
       UPLOAD_DIR: /data/uploads
+      DEMO_SEED: "true"
     volumes:
       - uploads:/data/uploads
 
@@ -67,9 +68,10 @@ services:
       JWKS_URI: http://auth:8081/.well-known/jwks.json
       AUTH_URL: http://auth:8081
       CORE_URL: http://core:8082
+      DEMO_SEED: "true"
 
   web:
-    image: nginx:1.27-alpine
+    image: nginxinc/nginx-unprivileged:1.27-alpine   # root 가 아닌 사용자(101)로 실행
     ports: ["${WEB_PORT:-18080}:8080"]
     volumes:
       - ../../web/dist:/usr/share/nginx/html:ro

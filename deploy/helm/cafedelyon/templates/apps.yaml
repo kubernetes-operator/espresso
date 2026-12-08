@@ -38,6 +38,9 @@ spec:
             - { name: DEMO_SEED, value: {{ $.Values.demo.seed | quote }} }
             {{- if eq $name "auth" }}
             - { name: DEMO_SHOW_ACCOUNTS, value: {{ $.Values.demo.showAccounts | quote }} }
+            # 초기 비밀번호: DB Secret 에 initial-password 키를 운영자가 넣으면 사용 (없으면 앱 기본값)
+            - name: INITIAL_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $db }}, key: initial-password, optional: true } }
             {{- else }}
             - { name: JWKS_URI, value: "http://auth:8081/.well-known/jwks.json" }
             - { name: AUTH_URL, value: "http://auth:8081" }
@@ -92,6 +95,7 @@ spec:
     metadata:
       labels: { app: web, app.kubernetes.io/part-of: cafedelyon }
     spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 101 }   # nginx-unprivileged 이미지
       containers:
         - name: web
           image: {{ include "cdl.image" (dict "root" . "name" "web") }}

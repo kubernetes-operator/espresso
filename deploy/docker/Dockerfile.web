@@ -1,5 +1,6 @@
 # 웹 정적 파일 (React 빌드 결과) + API 프록시. Gateway 에는 "/" 하나만 연결 (nginx-web.conf)
-FROM nginx:1.27-alpine
+# root 가 아닌 사용자(uid 101)로 실행되는 nginx 이미지
+FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY deploy/docker/nginx-web.conf /etc/nginx/conf.d/default.conf
 COPY web/dist /usr/share/nginx/html
 EXPOSE 8080
